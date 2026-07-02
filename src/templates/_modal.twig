@@ -1,0 +1,147 @@
+{% import "_includes/forms.twig" as forms %}
+
+<h2>{{ "Send email"|t('craft-email-notifications') }}</h2>
+
+{% for id in userIds %}
+  <input type="hidden" name="userIds[]" value="{{ id }}">
+{% endfor %}
+{% for id in orderIds %}
+  <input type="hidden" name="orderIds[]" value="{{ id }}">
+{% endfor %}
+
+<div class="cen-recipients">
+  {% for recipient in recipients|slice(0, 3) %}
+    <span class="cen-recipient-chip">{{ recipient.name }} ({{ recipient.email }})</span>
+  {% endfor %}
+  {% if recipients|length > 3 %}
+    <button type="button" class="cen-recipient-chip cen-recipient-more" data-cen-show-all-recipients>
+      +{{ recipients|length - 3 }}
+    </button>
+    <script type="application/json" data-cen-all-recipients>
+      {{ recipients|json_encode|raw }}
+    </script>
+  {% endif %}
+</div>
+
+<div class="cen-tabs-nav cen-mode-tabs">
+  <button type="button" class="sel" data-cen-tab-trigger="template" data-cen-tab-group="cen-mode">
+    {{ "Use a template"|t('craft-email-notifications') }}
+  </button>
+  <button type="button" data-cen-tab-trigger="custom" data-cen-tab-group="cen-mode">
+    {{ "Custom message"|t('craft-email-notifications') }}
+  </button>
+</div>
+<input type="hidden" name="mode" value="template" data-cen-mode-value>
+
+{% if languagesInSelection|length > 1 %}
+  <div class="cen-language-warning">
+    {{ "Recipients span {count} languages — in template mode, each will get the version for their own language."|t('craft-email-notifications', {count: languagesInSelection|length}) }}
+  </div>
+{% endif %}
+
+{# ---------- Template mode ---------- #}
+<div data-cen-tab-panel="template" data-cen-tab-group="cen-mode">
+  {{ forms.selectField({
+    label: "Template"|t('craft-email-notifications'),
+    name: 'templateId',
+    options: templates|map(t => {label: t.name, value: t.id}),
+    inputAttributes: {data: {'cen-template-select': true}},
+  }) }}
+
+  {{ forms.selectField({
+    label: "Language override"|t('craft-email-notifications'),
+    instructions: "Leave on Auto to match each recipient's own language."|t('craft-email-notifications'),
+    id: 'cen-force-language',
+    name: 'forceLanguage',
+    options: [{label: "Auto"|t('craft-email-notifications'), value: ''}]|merge(
+      siteLanguages|map((label, language) => {label: label, value: language})
+    ),
+    inputAttributes: {data: {'cen-force-language': true}},
+  }) }}
+
+  <div class="cen-window">
+    <div class="cen-window-bar">
+      <div class="cen-window-tabs">
+        {% for language, label in siteLanguages %}
+          <button type="button" class="cen-pill{{ loop.first ? ' sel' : '' }}"
+                  data-cen-tab-trigger="cen-preview-{{ language }}" data-cen-tab-group="cen-preview"
+                  title="{{ label }}">
+            {{ language|split('-')[0]|upper }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="cen-window-body">
+      {% for language, label in siteLanguages %}
+        <div class="{{ not loop.first ? 'hidden' : '' }}"
+             data-cen-tab-panel="cen-preview-{{ language }}" data-cen-tab-group="cen-preview"
+             data-cen-preview-language="{{ language }}">
+          <p class="cen-preview-subject"><strong data-cen-preview-subject>&mdash;</strong></p>
+          <div data-cen-preview-body class="readable">&mdash;</div>
+        </div>
+      {% endfor %}
+
+      <script type="application/json" data-cen-template-data>{{ templateContentJson|raw }}</script>
+    </div>
+  </div>
+</div>
+
+{# ---------- Custom message mode ---------- #}
+<div class="hidden" data-cen-tab-panel="custom" data-cen-tab-group="cen-mode">
+  <div class="cen-window">
+    <div class="cen-window-bar">
+      <div class="cen-window-tabs">
+        {% for language in languagesInSelection %}
+          <button type="button" class="cen-pill{{ loop.first ? ' sel' : '' }}"
+                  data-cen-tab-trigger="cen-custom-{{ language }}" data-cen-tab-group="cen-custom"
+                  title="{{ siteLanguages[language] ?? language }}">
+            {{ language|split('-')[0]|upper }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="cen-window-body">
+      {% for language in languagesInSelection %}
+        <div class="{{ not loop.first ? 'hidden' : '' }}"
+             data-cen-tab-panel="cen-custom-{{ language }}" data-cen-tab-group="cen-custom">
+
+          {{ forms.textField({
+            label: "Subject"|t('craft-email-notifications'),
+            id: 'cen-custom-subject-' ~ language,
+            name: 'content[' ~ language ~ '][subject]',
+          }) }}
+
+          <div class="field">
+            <div class="heading"><label>{{ "Message"|t('craft-email-notifications') }}</label></div>
+            <div class="input">
+              {{ craft.craftEmailNotifications.ckeditorInput('', 'content[' ~ language ~ ']')|raw }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <p class="light">
+    {{ "This is sent as-is to everyone selected, with no per-language fallback beyond the tabs filled in above."|t('craft-email-notifications') }}
+  </p>
+</div>
+
+{# Recipients can be a mix of users and orders in the same send, so the hint
+   only lists variables relevant to whichever types are actually present. #}
+{% set hasUserRecipients = recipients|filter(r => r.type == 'user')|length > 0 %}
+{% set hasOrderRecipients = recipients|filter(r => r.type == 'order')|length > 0 %}
+{% set availableVariables = ['{{ siteName }}'] %}
+{% if hasUserRecipients %}
+  {% set availableVariables = availableVariables|merge(['{{ user.friendlyName }}', '{{ user.email }}']) %}
+{% endif %}
+{% if hasOrderRecipients %}
+  {% set availableVariables = availableVariables|merge(['{{ order.reference }}', '{{ order.email }}', '{{ customer.friendlyName }}']) %}
+{% endif %}
+
+<span class="cen-info-icon" data-cen-footer-info tabindex="0"
+      title="{{ "Available variables:"|t('craft-email-notifications') }} {{ availableVariables|join(', ') }}">
+  &#9432;
+</span>

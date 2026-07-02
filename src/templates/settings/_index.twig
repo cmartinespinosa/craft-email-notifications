@@ -1,0 +1,37 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+
+{% set title = "Settings"|t('craft-email-notifications') %}
+{% set selectedSubnavItem = 'settings' %}
+{% set fullPageForm = true %}
+
+{% block content %}
+  {{ actionInput('craft-email-notifications/settings/save') }}
+  {{ redirectInput('craft-email-notifications/settings') }}
+
+  {{ forms.textField({
+    label: "From Name"|t('craft-email-notifications'),
+    instructions: "Overrides Craft's Sender Name for emails sent by this plugin. Leave blank to use the system setting."|t('craft-email-notifications'),
+    id: 'from-name',
+    name: 'settings[fromName]',
+    value: settings.fromName,
+    errors: settings.getErrors('fromName'),
+  }) }}
+
+  {{ forms.textField({
+    label: "From Email"|t('craft-email-notifications'),
+    instructions: "Overrides Craft's System Email Address for emails sent by this plugin. Leave blank to use the system setting."|t('craft-email-notifications'),
+    id: 'from-email',
+    name: 'settings[fromEmail]',
+    value: settings.fromEmail,
+    errors: settings.getErrors('fromEmail'),
+  }) }}
+
+  {{ forms.lightswitchField({
+    label: "Enable send log"|t('craft-email-notifications'),
+    instructions: "Keeps an internal (admin-only) record of every email attempted. Never shown to recipients."|t('craft-email-notifications'),
+    id: 'enable-log',
+    name: 'settings[enableLog]',
+    on: settings.enableLog,
+  }) }}
+{% endblock %}

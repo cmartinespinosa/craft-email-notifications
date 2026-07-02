@@ -1,0 +1,51 @@
+{% extends "_layouts/cp.twig" %}
+{% set title = "Send Log"|t('craft-email-notifications') %}
+{% set selectedSubnavItem = 'log' %}
+
+{% block content %}
+  <p class="light">{{ "Internal audit trail only — never shown to recipients. Showing the last 200 entries."|t('craft-email-notifications') }}</p>
+
+  {% if entries|length %}
+    <table class="data fullwidth">
+      <thead>
+        <tr>
+          <th>{{ "Date"|t('craft-email-notifications') }}</th>
+          <th>{{ "Recipient"|t('craft-email-notifications') }}</th>
+          <th>{{ "Language"|t('craft-email-notifications') }}</th>
+          <th>{{ "Subject"|t('craft-email-notifications') }}</th>
+          <th>{{ "Status"|t('craft-email-notifications') }}</th>
+          <th>{{ "Sent by"|t('craft-email-notifications') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+          {% set recipient = entry.userId ? craft.users.id(entry.userId).status(null).one() : null %}
+          {% set sender = entry.sentByUserId ? craft.users.id(entry.sentByUserId).status(null).one() : null %}
+          {% set order = entry.orderId ? (ordersById[entry.orderId] ?? null) : null %}
+          <tr>
+            <td>{{ entry.dateCreated|datetime('short') }}</td>
+            <td>
+              {%- if order -%}
+                {{ order.reference ?: order.shortNumber }} ({{ recipient ? recipient.email : order.email }})
+              {%- elseif recipient -%}
+                {{ recipient.friendlyName }} ({{ recipient.email }})
+              {%- else -%}
+                &mdash;
+              {%- endif -%}
+            </td>
+            <td>{{ entry.language }}</td>
+            <td>{{ entry.subject }}</td>
+            <td>
+              <span class="status {{ entry.status == 'sent' ? 'live' : (entry.status == 'failed' ? 'off' : 'pending') }}"></span>
+              {{ entry.status }}
+              {% if entry.error %}<span class="light" title="{{ entry.error }}">({{ "error"|t('craft-email-notifications') }})</span>{% endif %}
+            </td>
+            <td>{{ sender ? sender.friendlyName : '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{{ "Nothing sent yet."|t('craft-email-notifications') }}</p>
+  {% endif %}
+{% endblock %}

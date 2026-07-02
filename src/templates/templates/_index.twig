@@ -1,0 +1,60 @@
+{% extends "_layouts/cp.twig" %}
+{% set title = "Email Templates"|t('craft-email-notifications') %}
+{% set selectedSubnavItem = 'templates' %}
+
+{% block actionButton %}
+  <a href="{{ url('craft-email-notifications/templates/new') }}" class="btn submit add icon">
+    {{ "New template"|t('craft-email-notifications') }}
+  </a>
+{% endblock %}
+
+{% block content %}
+  {% if templates|length %}
+    <table class="data fullwidth">
+      <thead>
+        <tr>
+          <th>{{ "Name"|t('craft-email-notifications') }}</th>
+          <th>{{ "Handle"|t('craft-email-notifications') }}</th>
+          <th>{{ "Languages"|t('craft-email-notifications') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for template in templates %}
+          <tr>
+            <td>
+              <a href="{{ url('craft-email-notifications/templates/edit/' ~ template.id) }}">{{ template.name }}</a>
+            </td>
+            <td><code>{{ template.handle }}</code></td>
+            <td>
+              {% for content in template.content %}
+                <span class="badge">{{ content.language }}</span>
+              {% else %}
+                <span class="light">{{ "No content yet"|t('craft-email-notifications') }}</span>
+              {% endfor %}
+            </td>
+            <td class="thin">
+              <a class="delete icon" title="{{ 'Delete'|t('app') }}" role="button"
+                 data-id="{{ template.id }}" data-name="{{ template.name }}"></a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{{ "No templates yet."|t('craft-email-notifications') }}</p>
+  {% endif %}
+{% endblock %}
+
+{% js %}
+  $(document).on('click', '.delete.icon', function () {
+    var $row = $(this).closest('tr');
+    var id = $(this).data('id');
+    var name = $(this).data('name');
+
+    if (confirm(Craft.t('craft-email-notifications', 'Are you sure you want to delete “{name}”?', {name: name}))) {
+      Craft.sendActionRequest('POST', 'craft-email-notifications/templates/delete', {data: {id: id}})
+        .then(() => { $row.remove(); });
+    }
+  });
+{% endjs %}

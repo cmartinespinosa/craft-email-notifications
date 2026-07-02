@@ -1,0 +1,56 @@
+{
+  "name": "furbo/craft-email-notifications",
+  "description": "Send templated or custom emails to Craft users/customers in bulk or individually, with per-language content.",
+  "type": "craft-plugin",
+  "license": "proprietary",
+  "version": "1.1.0",
+  "keywords": [
+    "cms",
+    "craftcms",
+    "email",
+    "notifications",
+    "bulk email"
+  ],
+  "authors": [
+    {
+      "name": "Furbo GmbH",
+      "homepage": "https://furbo.ch/"
+    }
+  ],
+  "support": {
+    "email": "support@furbo.ch"
+  },
+  "require": {
+    "php": ">=8.2",
+    "craftcms/cms": "^5.4.0",
+    "craftcms/ckeditor": "^4.0.0"
+  },
+  "require-dev": {
+    "craftcms/ecs": "dev-main",
+    "craftcms/commerce": "^5.0.0"
+  },
+  "suggest": {
+    "craftcms/commerce": "Allows sending emails to Commerce order customers, from the Orders index and a single order's edit screen."
+  },
+  "autoload": {
+    "psr-4": {
+      "furbo\\craftemailnotifications\\": "src/"
+    }
+  },
+  "extra": {
+    "handle": "craft-email-notifications",
+    "name": "Craft Email Notifications",
+    "developer": "Furbo GmbH",
+    "class": "furbo\\craftemailnotifications\\CraftEmailNotifications"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2"
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "craftcms/plugin-installer": true
+    }
+  }
+}

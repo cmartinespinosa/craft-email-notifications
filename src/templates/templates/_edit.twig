@@ -1,0 +1,95 @@
+{% extends "_layouts/cp.twig" %}
+{% import "_includes/forms.twig" as forms %}
+
+{% set isNew = not template.id %}
+{% set title = isNew ? "New template"|t('craft-email-notifications') : template.name %}
+{% set selectedSubnavItem = 'templates' %}
+{% set fullPageForm = true %}
+
+{% set crumbs = [
+  {label: "Email Templates"|t('craft-email-notifications'), url: url('craft-email-notifications')},
+] %}
+
+{% block content %}
+  {{ actionInput('craft-email-notifications/templates/save') }}
+  {{ redirectInput('craft-email-notifications/templates/edit/{id}') }}
+  {% if template.id %}{{ hiddenInput('templateId', template.id) }}{% endif %}
+
+  {{ forms.textField({
+    label: "Name"|t('craft-email-notifications'),
+    id: 'name',
+    name: 'name',
+    value: template.name,
+    required: true,
+    errors: template.getErrors('name'),
+  }) }}
+
+  {{ forms.textField({
+    label: "Handle"|t('craft-email-notifications'),
+    instructions: "Used to select this template programmatically."|t('craft-email-notifications'),
+    id: 'handle',
+    name: 'handle',
+    value: template.handle,
+    required: true,
+    class: 'code',
+    autocorrect: false,
+    autocapitalize: false,
+    errors: template.getErrors('handle'),
+  }) }}
+
+  {% if isNew %}
+    {% js "new Craft.HandleGenerator('##{'name'|namespaceInputId}', '##{'handle'|namespaceInputId}');" %}
+  {% endif %}
+
+  <hr>
+
+  <h2>{{ "Content"|t('craft-email-notifications') }}</h2>
+  <p class="light">
+    {{ "Only languages actually in use by one or more sites are listed here, same as Craft's own System Messages."|t('craft-email-notifications') }}
+  </p>
+
+  <div class="cen-tabs">
+    <div class="cen-tabs-nav">
+      {% for language, label in siteLanguages %}
+        <button type="button"
+                class="cen-tab-trigger{{ loop.first ? ' sel' : '' }}"
+                data-cen-tab-trigger="cen-lang-{{ language }}"
+                data-cen-tab-group="template-edit">
+          {{ label }}
+          {% if contentByLanguage[language] ?? false %}<span class="badge">&#10003;</span>{% endif %}
+        </button>
+      {% endfor %}
+    </div>
+
+    {% for language, label in siteLanguages %}
+      {% set content = contentByLanguage[language] ?? null %}
+      <div class="cen-tab-panel{{ not loop.first ? ' hidden' : '' }}"
+           data-cen-tab-panel="cen-lang-{{ language }}"
+           data-cen-tab-group="template-edit">
+
+        {{ forms.textField({
+          label: "Subject"|t('craft-email-notifications'),
+          id: 'subject-' ~ language,
+          name: 'content[' ~ language ~ '][subject]',
+          value: content ? content.subject : '',
+        }) }}
+
+        <div class="field">
+          <div class="heading"><label>{{ "Message"|t('craft-email-notifications') }}</label></div>
+          <div class="input">
+            {{ craft.craftEmailNotifications.ckeditorInput(content ? content.body : '', 'content[' ~ language ~ ']')|raw }}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <hr>
+
+  <p class="light">
+    {{ "Available variables:"|t('craft-email-notifications') }}
+    <code>{{ '{{ user.friendlyName }}' }}</code>,
+    <code>{{ '{{ user.email }}' }}</code>,
+    <code>{{ '{{ siteName }}' }}</code>
+  </p>
+{% endblock %}

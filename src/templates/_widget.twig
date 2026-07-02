@@ -1,0 +1,27 @@
+{% import "_includes/forms.twig" as forms %}
+
+<div class="cen-widget">
+  {{ forms.elementSelectField({
+    id: 'cen-widget-users',
+    label: "Users"|t('craft-email-notifications'),
+    name: 'userIds',
+    elementType: 'craft\\elements\\User',
+    limit: null,
+    selectionLabel: "Add a user"|t('craft-email-notifications'),
+  }) }}
+
+  {% if commerceInstalled %}
+    {{ forms.elementSelectField({
+      id: 'cen-widget-orders',
+      label: "Orders"|t('craft-email-notifications'),
+      name: 'orderIds',
+      elementType: 'craft\\commerce\\elements\\Order',
+      limit: null,
+      selectionLabel: "Add an order"|t('craft-email-notifications'),
+    }) }}
+  {% endif %}
+
+  <button type="button" class="btn submit" data-cen-widget-send-trigger>
+    {{ "Send email…"|t('craft-email-notifications') }}
+  </button>
+</div>
