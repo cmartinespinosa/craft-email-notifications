@@ -21,7 +21,7 @@ Send templated or custom emails to your Craft users and Commerce order customers
 
 ## Requirements
 
-- Craft CMS 5.4.0 or later
+- Craft CMS 5.0.0-beta.1 or later
 - PHP 8.2 or later
 - [`craftcms/ckeditor`](https://github.com/craftcms/ckeditor) 4.0.0 or later (used for the template body editor)
 - [Craft Commerce](https://craftcms.com/commerce) 5.0.0 or later — **optional**, only needed if you want to send emails to Commerce order customers. Without it, the plugin works with Craft users only.
